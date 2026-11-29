@@ -37,7 +37,8 @@ local stops = {
 }
 
 local function segment(name, pct, limited)
-  local text = pct and string.format(" %3d%% ", pct) or "   ? "
+  -- %d needs an integer, and agy reports tenths.
+  local text = pct and string.format(" %3d%% ", math.floor(pct + 0.5)) or "   ? "
   if pct and limited then text = text .. "(?) " end
   local icon_bg = gradient(stops, pct or 0, 2)
   local content_bg = gradient(stops, pct or 0, 1)
@@ -50,6 +51,7 @@ widget = {
   -- Check the cache each minute; the helper fetches every 2m or backs off 5m.
   opts = { period = 60 },
   cb = function()
-    return segment("cl", usage("claude")) .. segment("cx", usage("codex"))
+    -- Unicode sans-serif bold letters: the bar has no bold font of its own.
+    return segment("𝗖𝗟𝗗", usage("claude")) .. segment("𝗚𝗣𝗧", usage("codex")) .. segment("𝗔𝗚𝗬", usage("agy"))
   end,
 }
